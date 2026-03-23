@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>ToDo App</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            background-color: #ffe0cc;
+            font-family: sans-serif;
+        }
+
+        .todo-container {
+            max-height: 400px;
+            overflow-y: auto;
+            margin-bottom: 100px; 
+        }
+
+        .todo-item {
+            border: 0.5px solid #ccc;
+            margin: 10px auto;
+            padding: 15px;
+            border-radius: 8px;
+            background-color: #fff;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            width: 80%;
+            max-width: 400px;
+            transition: transform 0.2s;
+        }
+
+        .todo-item:hover {
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+            transform: translateY(-2px);
+        }
+
+        .new-todo-form-container {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background-color: #d7a07b;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            box-shadow: 0 -2px 10px rgba(0,0,0,0.1);
+        }
+
+        .heading {
+            text-align: center;
+            margin: 20px 0;
+            color: #ff6600;
+        }
+
+        #add-todo-button {
+            background-color: #b34700;
+            color: #fff;
+            border-radius: 25px;
+            border: none;
+            padding: 10px 20px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        #add-todo-button:active {
+            transform: scale(0.95);
+        }
+
+        #new-todo-input {
+            border: none;
+            border-radius: 25px;
+            padding: 10px 15px;
+            width: 250px;
+            margin-right: 10px;
+        }
+
+        #new-todo-input:focus {
+            outline: 2px solid #b34700;
+        }
+
+        .delete-button {
+            height: 20px;
+            width: 20px;
+            cursor: pointer;
+            opacity: 0.6;
+        }
+
+        .delete-button:hover {
+            opacity: 1;
+            transform: scale(1.2);
+        }
+    </style>
+</head>
+
+<body>
+    <h1 class="heading">ToDo App</h1>
+    
+    <div class="todo-container" id="todo-container">
+        </div>
+
+    <div class="new-todo-form-container">
+        <input type="text" id="new-todo-input" placeholder="New ToDo Item..." />
+        <button id="add-todo-button">Add ToDo</button>
+    </div>
+
+    <script>
+        const todoContainer = document.getElementById("todo-container");
+        const todoInput = document.getElementById("new-todo-input");
+        const addButton = document.getElementById("add-todo-button");
+
+        
+        loadToDoItems();
+
+        
+        addButton.onclick = addToDoItem;
+
+        
+        todoInput.addEventListener("keypress", function(event) {
+            if (event.key === "Enter") {
+                addToDoItem();
+            }
+        });
+
+        
+        function loadToDoItems() {
+            const items = getToDoItemsFromLS();
+            todoContainer.innerHTML = "";
+            
+            items.forEach((item, index) => {
+                todoContainer.innerHTML += `
+                    <div class='todo-item'>
+                        <span>${item}</span>
+                        <img src='bin.png' 
+                             class='delete-button' 
+                             onclick='deleteToDoItem(${index})'
+                             alt='delete'/>
+                    </div>`;
+            });
+        }
+
+        function addToDoItem() {
+            const text = todoInput.value.trim();
+            if (text === "") return; 
+
+            const storedToDoItems = getToDoItemsFromLS();
+            storedToDoItems.push(text);
+
+            setToDoItemsToLS(storedToDoItems);
+            loadToDoItems();
+            
+            todoInput.value = ""; 
+            todoInput.focus();    
+        }
+
+        function deleteToDoItem(index) {
+            const storedToDoItems = getToDoItemsFromLS();
+            storedToDoItems.splice(index, 1);
+            setToDoItemsToLS(storedToDoItems);
+            loadToDoItems();
+        }
+
+        function getToDoItemsFromLS() {
+            return JSON.parse(localStorage.getItem("TODO_ITEMS") || "[]");
+        }
+
+        function setToDoItemsToLS(todoItems) {
+            localStorage.setItem("TODO_ITEMS", JSON.stringify(todoItems));
+        }
+    </script>
+</body>
+
+</html>
